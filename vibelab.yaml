@@ -5,7 +5,7 @@ app:
   name: "阈界 LIMEN"
   slogan: "推开温暖阁楼里的三扇立体传送门，在巨城拔起三百米摩天楼，最后发现阁楼竟在书架之上"
   description: |
-    《阈界 LIMEN》是一款基于 Unity 6 与 PICO OpenXR（SinglePassMultiview 真立体单通道）打造的 100% 原创沉浸式空间解谜与叙事体验。
+    【PICO Space Program 参赛作品】《阈界 LIMEN》是一款基于 Unity 6 与 PICO OpenXR（SinglePassMultiview 真立体单通道）打造的 100% 原创沉浸式空间解谜与叙事体验。
 
     故事始于一间阳光斜射的温暖木质阁楼，三扇矗立的空间传送门以实时立体 Stencil 视窗同时通向三个反规则微世界：
     • 门一·巨城：露台底座上陈列着 1.5 米城市微缩浮雕，伸手拔起发光的微缩高塔，远方云雾中一只半透明雪花石膏天空巨手随之将三百米亮灯摩天楼逐层拔升。
