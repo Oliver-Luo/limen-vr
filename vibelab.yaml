@@ -1,6 +1,7 @@
 # PICO Vibe Lab release configuration for 阈界 LIMEN
 
 app:
+  id: "7714679666195316772"
   name: "阈界 LIMEN"
   slogan: "推开温暖阁楼里的三扇立体传送门，在巨城拔起三百米摩天楼，最后发现阁楼竟在书架之上"
   description: |
