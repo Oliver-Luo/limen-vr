@@ -1,0 +1,294 @@
+:root {
+  --glass-bg: rgba(14, 18, 30, 0.62);
+  --glass-border: rgba(232, 194, 122, 0.32);
+  --gold: #f0c97a;
+  --amber: #dc9348;
+  --text: #f5ede0;
+  --muted: rgba(235, 224, 204, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0d1220;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Top minimal floating status pill */
+.top-hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.back-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+
+.status-pill {
+  pointer-events: auto;
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100vw - 68px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+.status-dot.live {
+  background: #6ee7b7;
+  box-shadow: 0 0 10px #6ee7b7;
+}
+
+.status-dot.demo {
+  background: #93c5fd;
+  box-shadow: 0 0 8px #93c5fd;
+}
+
+.spacer {
+  width: 34px;
+  flex-shrink: 0;
+}
+
+/* Subtle ephemeral gesture hint */
+.whisper {
+  position: fixed;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 16, 28, 0.52);
+  border: 1px solid rgba(240, 201, 122, 0.22);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.whisper.hidden {
+  opacity: 0;
+}
+
+/* Bottom minimal two-pill controls */
+.controls {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.pill-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 201, 122, 0.42);
+  background: rgba(17, 22, 36, 0.72);
+  color: #f7efe0;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.95);
+}
+
+.pill-btn.glow-active {
+  background: linear-gradient(135deg, rgba(245, 212, 138, 0.92), rgba(220, 147, 72, 0.92));
+  color: #191208;
+  border-color: #fbe3a8;
+  box-shadow: 0 0 28px rgba(240, 201, 122, 0.6);
+}
+
+.pill-btn.docked {
+  background: linear-gradient(135deg, rgba(220, 147, 72, 0.88), rgba(180, 118, 52, 0.92));
+  color: #191208;
+  border-color: #f6d38b;
+  box-shadow: 0 0 24px rgba(220, 147, 72, 0.5);
+}
+
+/* Door 4 opened celebration toast */
+.toast {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  z-index: 12;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(240, 201, 122, 0.92);
+  color: #191208;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  box-shadow: 0 8px 30px rgba(240, 201, 122, 0.45);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Director mode (?director=1) overlays for Dec 26 Beijing Roadshow */
+body.director .controls,
+body.director .whisper,
+body.director .back-btn {
+  display: none;
+}
+
+.director-badge {
+  display: none;
+}
+
+body.director .director-badge {
+  display: flex;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 14;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(11, 15, 26, 0.78);
+  border: 1px solid rgba(240, 201, 122, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+.qr-box {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f7efe0;
+  flex-shrink: 0;
+}
+
+.qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dir-info h3 {
+  font-size: 16px;
+  color: #f8ecd5;
+  margin-bottom: 4px;
+}
+
+.dir-info p {
+  font-size: 12px;
+  color: #c5bba7;
+  max-width: 190px;
+  line-height: 1.45;
+}
+
+.dir-url {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--gold);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.fallback-error {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: #0d1220;
+}
+
+.fallback-error.show {
+  display: flex;
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "enabled": false,
+  "wsUrl": "",
+  "apiBase": "",
+  "webUrl": "https://oliver-luo.github.io/limen-vr/live/",
+  "maxFireflies": 48,
+  "uploadEnabled": false
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1220">
+  <title>《阈界 LIMEN》第四扇门 · 萤火虫实时阁楼</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="阈界阁楼三维空间"></canvas>
+
+  <header class="top-hud">
+    <a class="back-btn" href="../" title="返回四颗星球首页" aria-label="返回首页">←</a>
+    <div class="status-pill" id="statusPill" aria-live="polite">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">正在飞入《阈界》阁楼…</span>
+    </div>
+    <div class="spacer" aria-hidden="true"></div>
+  </header>
+
+  <div class="toast" id="toast" role="status">✦ 第四扇门已开启 · 星光地图浮现</div>
+
+  <div class="whisper" id="whisper">单指滑动抬头仰望巨人 · 轻点空间任意处飞翔</div>
+
+  <nav class="controls" aria-label="萤火虫交互控制">
+    <button class="pill-btn" id="btnPulse" type="button">✨ 闪光</button>
+    <button class="pill-btn" id="btnDoor4" type="button">🚪 飞向第四扇门</button>
+  </nav>
+
+  <aside class="director-badge" id="directorBadge" aria-label="扫码化身萤火虫加入">
+    <div class="qr-box" id="qrBox"></div>
+    <div class="dir-info">
+      <h3>扫码化身萤火虫</h3>
+      <p>抬头仰望阁楼里的 VR 巨人，共同点亮第四扇门的 7 颗星灯。</p>
+      <div class="dir-url" id="dirUrl"></div>
+    </div>
+  </aside>
+
+  <div class="fallback-error" id="fallbackError">
+    <div>
+      <h2 style="margin-bottom:10px;color:#f0c97a;">当前浏览器暂不支持 WebGL</h2>
+      <p style="font-size:14px;color:#aeb8cc;">请尝试在微信、Safari 或 Chrome 中重新打开本页面。</p>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

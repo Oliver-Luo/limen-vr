@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <title>四颗星球，一扇门 · PICO Space Program 2026</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">PICO SPACE PROGRAM 2026 · OPEN SOURCE</div>
+      <h1>四颗星球，一扇门</h1>
+      <p class="subtitle">
+        四件独立原创的空间计算作品：玻璃窗上的物理音乐盒、反规则的四扇阁楼之门、冻结八秒因果的时空果冻、以及可折叠为函数的磁吸榫卯。
+      </p>
+
+      <div class="live-pill" id="liveBadge" aria-live="polite">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveText">正在连接《阈界》阁楼回响…</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta-primary" href="./live/">
+          <span>✦</span>
+          <span>化身萤火虫飞进《阈界》阁楼 →</span>
+        </a>
+        <a class="cta-secondary" href="./live/?director=1">
+          <span>大屏导播视角</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="四件空间计算作品">
+      <article class="card featured p2">
+        <div class="card-head">
+          <span class="planet-tag">PLANET 02 · LIVE ECHO</span>
+          <span class="track-label">Unity OpenXR · v4.0</span>
+        </div>
+        <h2>《阈界 LIMEN》<span>第四扇门 · 尺度反转</span></h2>
+        <p>
+          从温暖的阁楼推开三扇反规则传送门——在巨城拔起三百米摩天楼、在静海静止八秒化天为镜、绕至门框背面闯入灰盒世界；而手机上的你，此刻正以微缩萤火虫之姿仰望阁楼里的巨人，共同点亮第四扇星门。
+        </p>
+        <div class="card-foot">
+          <span id="p2Meta">MIT 开源 · Web3D 实时互通</span>
+          <a class="card-link" href="./live/">进入阁楼 →</a>
+        </div>
+      </article>
+
+      <article class="card p1">
+        <div class="card-head">
+          <span class="planet-tag">PLANET 01 · SPATIAL</span>
+          <span class="track-label">PICO Spatial SDK</span>
+        </div>
+        <h2>《穿窗》<span>ChuanChuang</span></h2>
+        <p>
+          把悬浮的玻璃窗当作空间里的物理地形自由摆布：发光的 3D 小球在窗内线轨滚落、从窗边洞口跃入真实空气划出抛物线，穿过间隙落进下一扇窗，在房间里奏响一首循环空间音乐盒。
+        </p>
+        <div class="card-foot">
+          <span>单实体连续物理 · 2.5D 磁吸画板</span>
+          <a class="card-link" href="https://github.com/Oliver-Luo" target="_blank" rel="noopener">查看开源</a>
+        </div>
+      </article>
+
+      <article class="card p3">
+        <div class="card-head">
+          <span class="planet-tag">PLANET 03 · TIME SCULPTURE</span>
+          <span class="track-label">Unity SpatialAdapter</span>
+        </div>
+        <h2>《时空果冻》<span>TimeJelly</span></h2>
+        <p>
+          把 8 秒物理因果冻结在房间中央一块半透明时空雕像中：横向拨动时间轨上的碰撞光珠、轻推此刻的骨牌或斜坡，整条未来世界线如涟漪般瞬间改写，见证终点结局窗实时逆转。
+        </p>
+        <div class="card-foot">
+          <span>空间 X 轴 = 时间 · 双动词零门槛</span>
+          <a class="card-link" href="https://github.com/Oliver-Luo" target="_blank" rel="noopener">查看开源</a>
+        </div>
+      </article>
+
+      <article class="card p4">
+        <div class="card-head">
+          <span class="planet-tag">PLANET 04 · MAGNETIC CODE</span>
+          <span class="track-label">PICO Spatial SDK</span>
+        </div>
+        <h2>《榫卯》<span>SunMao</span></h2>
+        <p>
+          将玻璃卡片化作带接口轮廓的空间积木：类型契合的两张卡靠近即刻磁吸咬合、发光粒子穿过接缝实时求值；接口不合则温和弹开，还可将整串卡片折叠成全新自定义函数卡。
+        </p>
+        <div class="card-foot">
+          <span>物理化类型系统 · 卡片折叠</span>
+          <a class="card-link" href="https://github.com/Oliver-Luo" target="_blank" rel="noopener">查看开源</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      MIT License · Copyright © 2026 Oliver-Luo · 零登录 · 零个人信息收集 · 纯原创程序化视觉与音频
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const dot = document.getElementById('liveDot');
+      const text = document.getElementById('liveText');
+      const p2Meta = document.getElementById('p2Meta');
+
+      async function fetchJson(url, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!r.ok) return null;
+          return await r.json();
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function refreshStats() {
+        let stats = await fetchJson('./api/stats', 1600);
+        if (!stats) {
+          const cfg = await fetchJson('./relay.json', 1600);
+          if (cfg && cfg.enabled && cfg.apiBase && !cfg.apiBase.includes('example.invalid')) {
+            stats = await fetchJson(cfg.apiBase.replace(/\/$/, '') + '/api/stats', 2000);
+          }
+        }
+        if (stats && typeof stats.echoCount === 'number') {
+          if (stats.liveVR) {
+            dot.classList.add('online');
+            text.textContent = '巨人实时在线 · ' + stats.onlineWeb + ' 只萤火虫 · ' + stats.echoCount + ' 段阁楼回响';
+          } else {
+            dot.classList.remove('online');
+            text.textContent = '阁楼回响流转中 · ' + stats.onlineWeb + ' 只萤火虫 · ' + stats.echoCount + ' 段已存回响';
+          }
+          p2Meta.textContent = '已存 ' + stats.echoCount + ' 段回响 · 第四扇门已开启 ' + (stats.door4Opens || 0) + ' 次';
+        } else {
+          dot.classList.remove('online');
+          text.textContent = '阁楼本地星光就绪 · 点击即刻化身萤火虫';
+        }
+      }
+
+      refreshStats();
+      setInterval(refreshStats, 10000);
+    })();
+  </script>
+</body>
+</html>
