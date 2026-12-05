@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no, email=no">
   <title>《阈界 LIMEN》第四扇门 · 萤火虫实时阁楼</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -37,10 +41,15 @@
     </div>
   </aside>
 
-  <div class="fallback-error" id="fallbackError">
-    <div>
-      <h2 style="margin-bottom:10px;color:#f0c97a;">当前浏览器暂不支持 WebGL</h2>
-      <p style="font-size:14px;color:#aeb8cc;">请尝试在微信、Safari 或 Chrome 中重新打开本页面。</p>
+  <div class="fallback-error" id="fallbackError" role="alert" aria-live="polite">
+    <div class="fallback-card">
+      <h2>《阈界 LIMEN》二维星光降级视图</h2>
+      <p>当前浏览器未启用 WebGL 三维画布，仍可查看阁楼实时状态，或点击下方按钮在 Safari / Chrome / 微信中重试。</p>
+      <div class="fallback-status" id="fallbackStatus">◇ 正在连接阁楼回响…</div>
+      <div class="fallback-actions">
+        <button class="fallback-btn" id="btnRetryWebGL" type="button">重新加载三维阁楼</button>
+        <a class="fallback-link" href="../">返回四颗星球首页</a>
+      </div>
     </div>
   </div>
 

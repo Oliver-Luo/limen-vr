@@ -86,6 +86,12 @@ const btnDoor4 = document.getElementById('btnDoor4');
 const qrBox = document.getElementById('qrBox');
 const dirUrlEl = document.getElementById('dirUrl');
 const fallbackErr = document.getElementById('fallbackError');
+const fallbackStatusEl = document.getElementById('fallbackStatus');
+const btnRetryWebGL = document.getElementById('btnRetryWebGL');
+
+if (btnRetryWebGL) {
+  btnRetryWebGL.addEventListener('click', () => window.location.reload());
+}
 
 if (isDirector) {
   document.body.classList.add('director');
@@ -96,12 +102,13 @@ if (isDirector) {
   if (dirUrlEl) dirUrlEl.textContent = joinStr.replace(/^https?:\/\//, '');
 }
 
-// ---------- Subtle Pentatonic WebAudio Chimes (Unlocked on First User Gesture) ----------
+// ---------- Subtle Pentatonic WebAudio Chimes (Unlocked Synchronously on First Pointer/Touch) ----------
 let audioCtx = null;
+let audioUnlocked = false;
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 let pentaStep = 0;
 
-function playChime(freqIdx = -1, volume = 0.06, duration = 0.7) {
+function unlockAudio() {
   if (isDirector) return;
   try {
     if (!audioCtx) {
@@ -109,7 +116,31 @@ function playChime(freqIdx = -1, volume = 0.06, duration = 0.7) {
       if (!AC) return;
       audioCtx = new AC();
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    if (!audioUnlocked && audioCtx.state !== 'closed') {
+      // 1-sample silent buffer reliably unlocks iOS Safari & WeChat WKWebView audio
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+      audioUnlocked = true;
+    }
+  } catch (_) {
+    // Audio optional
+  }
+}
+
+window.addEventListener('pointerdown', unlockAudio, { passive: true });
+window.addEventListener('touchstart', unlockAudio, { passive: true });
+
+function playChime(freqIdx = -1, volume = 0.06, duration = 0.7) {
+  if (isDirector) return;
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
     const now = audioCtx.currentTime;
     const freq = PENTA[(freqIdx >= 0 ? freqIdx : pentaStep++) % PENTA.length];
     const osc = audioCtx.createOscillator();
@@ -134,25 +165,73 @@ function playChime(freqIdx = -1, volume = 0.06, duration = 0.7) {
   }
 }
 
-// ---------- Renderer & Scene Setup ----------
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance',
-  });
-} catch (err) {
-  fallbackErr.classList.add('show');
-  throw err;
+// ---------- Viewport Size Helper (Safe for iOS Safari / WeChat Dynamic Toolbars) ----------
+function getViewportSize() {
+  const vv = window.visualViewport;
+  const w = Math.max(1, Math.round((vv && vv.width) || window.innerWidth || 375));
+  const h = Math.max(1, Math.round((vv && vv.height) || window.innerHeight || 667));
+  return { w, h };
 }
 
+// ---------- Renderer & Scene Setup (With Context-Loss & Non-WebGL 2D Fallback) ----------
+let renderer = null;
+let webglLost = false;
+let hasWebGL = false;
+
+try {
+  const testCtx = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (testCtx) {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      context: testCtx,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    hasWebGL = true;
+  }
+} catch (_) {
+  renderer = null;
+  hasWebGL = false;
+}
+
+if (!hasWebGL || !renderer) {
+  if (fallbackErr) fallbackErr.classList.add('show');
+  if (fallbackStatusEl) {
+    fallbackStatusEl.textContent = '◇ 二维降级模式 · 阁楼星光持续流转中';
+  }
+  window.__LIMEN_DEBUG__ = {
+    getState: () => ({
+      webglReady: false,
+      webglLost: false,
+      isDirector,
+      connected: false,
+      usingLocalDemo: true,
+    }),
+  };
+} else {
+  bootLimen3D();
+}
+
+function bootLimen3D() {
+const initSize = getViewportSize();
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.setSize(initSize.w, initSize.h, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  webglLost = true;
+  if (statusText) statusText.textContent = '◇ 正在恢复三维阁楼画布…';
+}, false);
+
+canvas.addEventListener('webglcontextrestored', () => {
+  webglLost = false;
+  handleResize();
+  updateStatusHUD();
+}, false);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#090d1a');
@@ -160,7 +239,7 @@ scene.fog = new THREE.FogExp2('#151a2b', 0.048);
 
 const camera = new THREE.PerspectiveCamera(
   isDirector ? 54 : 66,
-  window.innerWidth / window.innerHeight,
+  initSize.w / initSize.h,
   0.05,
   45
 );
@@ -874,7 +953,7 @@ const giantFresnelMat = new THREE.ShaderMaterial({
   depthWrite: false,
 });
 
-// Giant Head: serene faceless sculpted alabaster-starlight bust (Monument Valley / Journey calm)
+// Giant Head: serene faceless sculpted alabaster-starlight bust (minimalist architectural calm)
 const giantHeadGroup = new THREE.Group();
 {
   // Sculpted faceless alabaster bust profile (neck taper -> serene jawline -> smooth brow -> domed crown)
@@ -1326,8 +1405,13 @@ function handleTap(clientX, clientY) {
   playChime(-1, 0.04, 0.45);
 }
 
+canvas.addEventListener('touchmove', (e) => {
+  if (!isDirector) e.preventDefault();
+}, { passive: false });
+
 canvas.addEventListener('pointerdown', (e) => {
   if (isDirector) return;
+  unlockAudio();
   pointerDown = true;
   pointerId = e.pointerId;
   downX = lastX = e.clientX;
@@ -1380,6 +1464,7 @@ const netState = {
   connected: false,
   usingLocalDemo: true,
   wsUrl: '',
+  configSource: '',
   mode: MODE_ECHO_REPLAY,
   onlineCount: 1,
   door4LightCount: 0,
@@ -1396,8 +1481,37 @@ const netState = {
 let ws = null;
 let flySeq = 0;
 let reconnectTimer = null;
+let reconnectBackoffMs = 3000;
+let consecutiveConnectFails = 0;
+let activeRelayBaseUrl = '';
 const txBuf = new ArrayBuffer(12);
 const txView = new DataView(txBuf);
+
+const RELAY_CONFIG_URLS = [
+  '../relay.json',
+  'https://limen.lyc.zone/relay.json',
+  'https://limen-vr.pages.dev/relay.json',
+  'https://oliver-luo.github.io/limen-vr/relay.json',
+];
+
+function sanitizeWsUrlForPage(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.toLowerCase().includes('example.invalid')) return '';
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'ws:' && u.protocol !== 'wss:') return '';
+    if (!u.hostname) return '';
+    // HTTPS -> wss:// mixed-content guard (prevents SecurityError in iOS Safari / WeChat WKWebView / Chrome)
+    if (window.location.protocol === 'https:' && u.protocol === 'ws:') {
+      const isLoopback = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+      if (!isLoopback) return '';
+    }
+    return u.toString();
+  } catch (_) {
+    return '';
+  }
+}
 
 function updateStatusHUD() {
   const lights = `${netState.door4LightCount}/7`;
@@ -1554,73 +1668,146 @@ async function probeJson(url, timeoutMs) {
 }
 
 async function resolveWsEndpoint() {
+  // 1. Explicit ?ws= override for Demo Day LAN / hotspot testing (guarded against HTTPS mixed content)
   if (explicitWsUrl) {
-    return explicitWsUrl;
+    const safeExplicit = sanitizeWsUrlForPage(explicitWsUrl);
+    if (safeExplicit) {
+      netState.configSource = 'query_ws';
+      return safeExplicit;
+    }
   }
-  // 1. Check same-origin relay (localhost / LAN roadshow / custom domain hosting limen-web)
+  // 2. Check same-origin relay (localhost / LAN roadshow / custom domain hosting limen-web)
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     const h = await probeJson('/health', 1200);
     if (h && h.ok) {
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      netState.configSource = 'same_origin_health';
       return `${proto}//${window.location.host}/ws`;
     }
   }
-  // 2. Check ../relay.json
-  const cfg = await probeJson('../relay.json', 1500);
-  if (cfg && cfg.enabled && cfg.wsUrl && !cfg.wsUrl.includes('example.invalid')) {
-    return cfg.wsUrl;
+  // 3. Multi-origin relay.json failover (same-origin first, then ICP / Cloudflare Pages / GitHub Pages)
+  const seen = new Set();
+  for (const rawUrl of RELAY_CONFIG_URLS) {
+    let absUrl;
+    try {
+      absUrl = new URL(rawUrl, window.location.href).href;
+    } catch (_) {
+      continue;
+    }
+    if (seen.has(absUrl)) continue;
+    seen.add(absUrl);
+
+    const cfg = await probeJson(rawUrl, 1500);
+    if (cfg && cfg.enabled === true) {
+      const safeWs = sanitizeWsUrlForPage(cfg.wsUrl);
+      if (safeWs) {
+        netState.configSource = rawUrl;
+        return safeWs;
+      }
+    }
   }
+  netState.configSource = 'offline_demo';
   return '';
 }
 
+function scheduleReconnect(baseUrl) {
+  if (reconnectTimer || document.hidden) return;
+  const delay = reconnectBackoffMs;
+  reconnectBackoffMs = Math.min(reconnectBackoffMs * 2, 30000);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (document.hidden) return;
+    if (consecutiveConnectFails >= 3 || !baseUrl) {
+      consecutiveConnectFails = 0;
+      resolveWsEndpoint().then(connectRelay);
+    } else {
+      connectRelay(baseUrl);
+    }
+  }, delay);
+}
+
 function connectRelay(baseUrl) {
-  if (!baseUrl) {
+  const safeBase = sanitizeWsUrlForPage(baseUrl);
+  activeRelayBaseUrl = safeBase;
+  if (!safeBase) {
     netState.usingLocalDemo = true;
     updateStatusHUD();
     return;
   }
-  const sep = baseUrl.includes('?') ? '&' : '?';
-  const fullUrl = `${baseUrl}${sep}role=web&room=${encodeURIComponent(roomName)}`;
+  if (ws) {
+    try { ws.close(); } catch (_) {}
+    ws = null;
+  }
+  const sep = safeBase.includes('?') ? '&' : '?';
+  const fullUrl = `${safeBase}${sep}role=web&room=${encodeURIComponent(roomName)}`;
   netState.wsUrl = fullUrl;
 
   try {
     ws = new WebSocket(fullUrl);
     ws.binaryType = 'arraybuffer';
   } catch (_) {
+    consecutiveConnectFails++;
     netState.usingLocalDemo = true;
     updateStatusHUD();
+    scheduleReconnect(safeBase);
     return;
   }
 
-  ws.addEventListener('open', () => {
+  const sock = ws;
+  sock.addEventListener('open', () => {
+    if (ws !== sock) return;
     netState.connected = true;
     netState.usingLocalDemo = false;
+    reconnectBackoffMs = 3000;
+    consecutiveConnectFails = 0;
     updateStatusHUD();
     sendWebFly();
   });
 
-  ws.addEventListener('message', (ev) => {
+  sock.addEventListener('message', (ev) => {
+    if (ws !== sock) return;
     if (ev.data instanceof ArrayBuffer) {
       handleSnapForWeb(ev.data);
     }
   });
 
   const handleClose = () => {
+    if (ws !== sock) return;
+    ws = null;
     netState.connected = false;
     netState.usingLocalDemo = true;
+    consecutiveConnectFails++;
     updateStatusHUD();
-    if (!reconnectTimer) {
-      reconnectTimer = setTimeout(() => {
-        reconnectTimer = null;
-        connectRelay(baseUrl);
-      }, 6000);
-    }
+    scheduleReconnect(safeBase);
   };
-  ws.addEventListener('close', handleClose);
-  ws.addEventListener('error', () => {
-    try { ws.close(); } catch (_) {}
+  sock.addEventListener('close', handleClose);
+  sock.addEventListener('error', () => {
+    try { sock.close(); } catch (_) {}
   });
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !netState.connected) {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    reconnectBackoffMs = 3000;
+    if (activeRelayBaseUrl) {
+      connectRelay(activeRelayBaseUrl);
+    } else {
+      resolveWsEndpoint().then(connectRelay);
+    }
+  }
+});
+
+window.addEventListener('online', () => {
+  if (!netState.connected) {
+    reconnectBackoffMs = 3000;
+    consecutiveConnectFails = 0;
+    resolveWsEndpoint().then(connectRelay);
+  }
+});
 
 resolveWsEndpoint().then(connectRelay);
 
@@ -1725,8 +1912,15 @@ let currentFps = 60;
 let trailTimer = 0;
 let smoothDoor4Angle = 0;
 
+const _tmpVec1 = new THREE.Vector3();
+const _tmpVec2 = new THREE.Vector3();
+
 function animate(now) {
   requestAnimationFrame(animate);
+  if (webglLost || document.hidden) {
+    prevTime = now;
+    return;
+  }
   const dt = Math.min(0.05, (now - prevTime) / 1000);
   prevTime = now;
   const tSec = now / 1000;
@@ -1790,13 +1984,12 @@ function animate(now) {
     const doorOpening = netState.door4Progress > 150;
     const orbitAng = tSec * 0.16;
     if (doorOpening) {
-      camera.position.lerp(new THREE.Vector3(Math.sin(orbitAng) * 1.4, 1.85, 0.35), 1 - Math.exp(-2.2 * dt));
+      _tmpVec1.set(Math.sin(orbitAng) * 1.4, 1.85, 0.35);
+      camera.position.lerp(_tmpVec1, 1 - Math.exp(-2.2 * dt));
       camera.lookAt(0, 1.45, -3.1);
     } else {
-      camera.position.lerp(
-        new THREE.Vector3(Math.sin(orbitAng) * 2.55, 1.95 + 0.25 * Math.sin(tSec * 0.3), Math.cos(orbitAng) * 2.35),
-        1 - Math.exp(-2.0 * dt)
-      );
+      _tmpVec1.set(Math.sin(orbitAng) * 2.55, 1.95 + 0.25 * Math.sin(tSec * 0.3), Math.cos(orbitAng) * 2.35);
+      camera.position.lerp(_tmpVec1, 1 - Math.exp(-2.0 * dt));
       camera.lookAt(giantHeadGroup.position.x * 0.4, 1.38, giantHeadGroup.position.z * 0.4 - 0.4);
     }
   } else {
@@ -1816,8 +2009,8 @@ function animate(now) {
       const dockDist = aspect < 0.8
         ? clamp(0.88 / (tanHalfV * Math.max(aspect, 0.40)), 2.45, 3.05)
         : 1.55;
-      const desiredCam = new THREE.Vector3(myPos.x * 0.08, 1.46, clamp(-2.86 + dockDist, -1.32, 0.35));
-      camAnchorPos.lerp(desiredCam, 1 - Math.exp(-7.5 * dt));
+      _tmpVec1.set(myPos.x * 0.08, 1.46, clamp(-2.86 + dockDist, -1.32, 0.35));
+      camAnchorPos.lerp(_tmpVec1, 1 - Math.exp(-7.5 * dt));
       camera.position.copy(camAnchorPos);
     } else {
       myAvatarGroup.visible = false;
@@ -1832,7 +2025,7 @@ function animate(now) {
     pulseWaveAge += dt;
     const u = pulseWaveAge / 0.85;
     pulseWave.visible = true;
-    pulseWave.position.copy(myPos).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 0.55);
+    pulseWave.position.copy(myPos).addScaledVector(camera.getWorldDirection(_tmpVec2), 0.55);
     pulseWave.lookAt(camera.position);
     pulseWave.scale.setScalar(0.5 + u * 6.5);
     pulseWave.material.opacity = (1 - u) * 0.72;
@@ -1897,20 +2090,29 @@ function animate(now) {
 
 requestAnimationFrame(animate);
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+function handleResize() {
+  const { w, h } = getViewportSize();
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-});
+  renderer.setSize(w, h, false);
+}
+
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', handleResize);
+}
 
 // Expose read-only diagnostics & test triggers for automated verification
 window.__LIMEN_DEBUG__ = {
   getState: () => ({
-    webglReady: !!renderer.getContext(),
+    webglReady: !!renderer.getContext() && !webglLost,
+    webglLost,
     isDirector,
     connected: netState.connected,
     usingLocalDemo: netState.usingLocalDemo,
+    configSource: netState.configSource,
     mode: netState.mode,
     wsRxCount: netState.wsRxCount,
     wsTxCount: netState.wsTxCount,
@@ -1937,3 +2139,4 @@ window.__LIMEN_DEBUG__ = {
   toggleDoor4Dock,
   flyToUnity: (ux, uy, uz) => startArcFlight(u2tPos(ux, uy, uz), 0.25, 0.5),
 };
+}

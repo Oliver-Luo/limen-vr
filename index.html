@@ -122,12 +122,42 @@
         }
       }
 
+      const RELAY_CONFIG_URLS = [
+        './relay.json',
+        'https://limen.lyc.zone/relay.json',
+        'https://limen-vr.pages.dev/relay.json',
+        'https://oliver-luo.github.io/limen-vr/relay.json',
+      ];
+
+      function isSafeApiBase(url) {
+        if (!url || typeof url !== 'string' || url.includes('example.invalid')) return false;
+        try {
+          const u = new URL(url, window.location.href);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+          if (window.location.protocol === 'https:' && u.protocol === 'http:' &&
+              u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') {
+            return false;
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
       async function refreshStats() {
-        let stats = await fetchJson('./api/stats', 1600);
+        let stats = await fetchJson('./api/stats', 1400);
         if (!stats) {
-          const cfg = await fetchJson('./relay.json', 1600);
-          if (cfg && cfg.enabled && cfg.apiBase && !cfg.apiBase.includes('example.invalid')) {
-            stats = await fetchJson(cfg.apiBase.replace(/\/$/, '') + '/api/stats', 2000);
+          const seen = new Set();
+          for (const rawUrl of RELAY_CONFIG_URLS) {
+            let abs;
+            try { abs = new URL(rawUrl, window.location.href).href; } catch (_) { continue; }
+            if (seen.has(abs)) continue;
+            seen.add(abs);
+            const cfg = await fetchJson(rawUrl, 1500);
+            if (cfg && cfg.enabled && isSafeApiBase(cfg.apiBase)) {
+              stats = await fetchJson(cfg.apiBase.replace(/\/$/, '') + '/api/stats', 1800);
+              if (stats) break;
+            }
           }
         }
         if (stats && typeof stats.echoCount === 'number') {
