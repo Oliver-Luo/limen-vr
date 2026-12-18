@@ -3,7 +3,7 @@
 app:
   id: "7714679666195316772"
   name: "阈界 LIMEN"
-  slogan: "穿过这扇门，空间不再成立——一室三门同帧渲染的 VR 非欧传送门叙事，在 65 MB 里装下三个反规则世界"
+  slogan: "穿过这扇门，空间不再成立——一室三门同帧渲染的 VR 非欧传送门叙事，在 69 MB 里装下三个反规则世界"
   description: |
     穿过这扇门，空间不再成立。【PICO Space Program 2026 参赛作品】《阈界 LIMEN》是一款基于 Unity 6 与 PICO OpenXR（SinglePassMultiview 真立体单通道）打造的原创沉浸式 VR 空间解谜与叙事作品。
 
@@ -13,9 +13,9 @@ app:
     • 门三·镜面片场后台：绕到门框背后闯进胶合板片场后台，查看随真实游玩数据刷新的开发者便签，修复品红缺失着色器立方体，解锁全部 6 个跨门隐藏剧场。
 
     v6.0 亮点与开源架构：
-    • 7 件实雕 3D 英雄模型（PICO AI Generation Service 辅助创作）：新增 17,582 面星夜八角砂岩灯塔（与玄武岩海门框景、扫海光束对准灯室）与 14,574 面复古黄铜弯颈台灯（光锥与食指按灯触点精准对齐），加 9,982 面天空之手、11,830 面黄铜油灯及三件跨门信物。
+    • 13 件实雕 3D 英雄模型（189,354 面，PICO AI Generation Service 辅助创作）：v6.0.0 一次性升级 8 大主体——阁楼雕花胡桃木供桌与书房长凳、门一 Art-Deco 微缩主塔、星夜八角砂岩灯塔、终章复古黄铜台灯及左/右/平放三组精装巨书，加天空之手、黄铜油灯与三件跨门信物。
     • 终章尺度反转「那只手就是你」：四面阁楼墙 90° 放平揭示整座阁楼是巨物书桌上的掌心模型，抬手 200 ms 实时镜像天空巨手，关灯后完成 0.50 s 绝对漆黑静默→漫天星尘复燃与 Dmaj9 终曲升空。
-    • 轻巧开源：65 MB 包体、仅声明 INTERNET 权限零弹窗、自然步入零眩晕；主仓与 Unity 6 源码伴生仓均已 MIT 开源：https://github.com/Oliver-Luo/limen-vr-unity
+    • 轻巧开源：69 MB 包体、91/96 ActiveRenderers、仅声明 INTERNET 权限零弹窗；主仓与 Unity 6 源码伴生仓均已 MIT 开源：https://github.com/Oliver-Luo/limen-vr-unity
   tags:
     - vibelab_server_vibe_app_tag_strategy
   category: "game"
@@ -33,8 +33,8 @@ app:
 
 version:
   name: "6.0.0"
-  notes: "v6.0.0 将星夜镜湖灯塔与终章巨物黄铜台灯 1:1 升级为高精度实雕 3D 英雄模型（PICO AI Generation Service 辅助创作，全作共 7 件实雕英雄、87,158 面，保持 ActiveRenderers=93/96 零新增与 65 MB 轻包体）：17,582 面八角砂岩青铜灯塔后移至 z=58 与玄武岩海门形成框景，扫海光束精准对准灯室玻璃，远景金拱移至 z=30/40 消除穿模；14,574 面复古黄铜弯颈台灯带琥珀棱纹玻璃灯罩，光锥与终章创作者食指按灯触点重新校准；主仓 https://github.com/Oliver-Luo/limen-vr 与伴生仓 https://github.com/Oliver-Luo/limen-vr-unity 均已 MIT 公开开源。"
-  review_notes: "Track 3 全沉浸式 Unity 6 OpenXR 作品（SinglePassMultiview、MSAA 4x、关闭 HDR 防色阶断层，65 MB 轻包体）。v6.0.0 在一室三门同帧非欧立体传送门、6 大跨门隐藏剧场与尺度反转终章基础上，将星夜镜湖灯塔（17,582 面）与终章巨物黄铜台灯（14,574 面）1:1 升级为 PICO AI Generation Service 实雕 PBR 英雄模型（全作共 7 件实雕英雄、87,158 面，ActiveRenderers=93/96）；仅声明 android.permission.INTERNET 启动零权限弹窗，全程无人工摇杆加速度零眩晕；双持长按 Grip + Primary 1.8 s（或 ADB --ez roadshow true）可一键观看 90 秒导演路演。完整 MIT Unity 6 源码与 18 枚自研立体着色器详见开源伴生仓 https://github.com/Oliver-Luo/limen-vr-unity 。"
+  notes: "v6.0.0 一次性将 8 大核心程序化主体升级为高精度实雕 3D 英雄模型（PICO AI Generation Service 辅助创作，全作共 13 件实雕英雄、189,354 面，512×512 立体切线空间 PBR，69 MB 轻包体）：1）阁楼开场空间升级 14,374 面维多利亚雕花胡桃木黄铜供桌（顶面精准承托三件信物与油灯，下层承托浮雕牌）与 17,324 面雕花书房长凳（含叠放旧书）；2）门一升级 17,128 面 Art-Deco 砂岩黄铜微缩主塔（同步美化隐藏剧场金核）；3）门二升级 17,582 面八角砂岩青铜灯塔（后移至 z=58 与玄武岩海门框景，扫海光束精准对准灯室玻璃）；4）终章巨物书桌升级 14,574 面复古黄铜弯颈台灯（光锥与创作者食指触点重新校准）及左/右/平放三组精装巨书（16,950 / 18,164 / 18,256 面，5→3 合批反降 2 个 Renderer，峰值 ActiveRenderers 降至 91/96）。主仓与伴生仓均已 MIT 公开开源。"
+  review_notes: "Track 3 全沉浸式 Unity 6 OpenXR 作品（SinglePassMultiview、MSAA 4x、关闭 HDR 防色阶断层，69 MB 轻包体）。v6.0.0 在一室三门同帧非欧立体传送门、6 大跨门隐藏剧场与尺度反转终章基础上，新增 8 件 PICO AI Generation Service 实雕 PBR 英雄模型（全作共 13 件实雕英雄、189,354 面，峰值 ActiveRenderers 降至 91/96，覆盖阁楼供桌/长凳、门一微缩主塔、门二八角灯塔、终章黄铜台灯与三组精装巨书）；仅声明 android.permission.INTERNET 启动零权限弹窗，全程无人工摇杆加速度零眩晕；双持长按 Grip + Primary 1.8 s（或 ADB --ez roadshow true）可一键观看 90 秒导演路演。完整 MIT Unity 6 源码与 18 枚自研立体着色器详见开源伴生仓 https://github.com/Oliver-Luo/limen-vr-unity 。"
 
 build:
   repo_url: "https://github.com/Oliver-Luo/limen-vr"
